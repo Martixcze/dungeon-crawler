@@ -27,15 +27,16 @@ class Program
             Console.Write("\nVyber: ");
 
             string volba = Console.ReadLine();
-            switch (volba)
+            if (volba == "1")
+                NovaHra();
+            else if (volba == "2")
+                UkazPravidla();
+            else if (volba == "3")
+                return;
+            else
             {
-                case "1": NovaHra(); break;
-                case "2": UkazPravidla(); break;
-                case "3": return;
-                default:
-                    Console.WriteLine("Neplatna volba.");
-                    Console.ReadKey();
-                    break;
+                Console.WriteLine("Neplatna volba.");
+                Console.ReadKey();
             }
         }
     }
@@ -50,14 +51,15 @@ class Program
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.WriteLine("1. Valecnik");
         Console.ResetColor();
-        Console.WriteLine("   HP: 120 | Utok: 15 | Obrana: 12");
+        Console.WriteLine("   HP: 120 | Utok: 15 | Obrana: 5");
         Console.WriteLine();
         Console.Write("Vyber postavu (1): ");
         Console.ReadLine();
 
         Console.Write("\nZadej jmeno hrdiny: ");
         string jmeno = Console.ReadLine();
-        if (string.IsNullOrWhiteSpace(jmeno)) jmeno = "Hrdina";
+        if (jmeno == "")
+            jmeno = "Hrdina";
 
         hrac = new Postava(jmeno);
         dungeon = new Dungeon(10);
@@ -74,10 +76,10 @@ class Program
 
     static void HerniCyklus()
     {
-        while (hrac.JeNazive)
+        while (hrac.JeNazive())
         {
             Console.Clear();
-            var mistnost = dungeon.GetAktualniMistnost();
+            Mistnost mistnost = dungeon.GetAktualniMistnost();
 
             Console.ForegroundColor = ConsoleColor.White;
             Console.WriteLine($"Mistnost {dungeon.AktualniMistnost + 1}/{dungeon.CelkovyPocet}: {mistnost.Nazev}");
@@ -95,7 +97,7 @@ class Program
                     Console.Write("Stiskni Enter...");
                     Console.ReadLine();
 
-                    var vysledek = Souboj.SpustSouboj(hrac, mistnost.Nepritel);
+                    VysledekSouboje vysledek = Souboj.SpustSouboj(hrac, mistnost.Nepritel);
                     if (vysledek == VysledekSouboje.Prohral)
                         hrac.HP = 0;
                     else
@@ -108,7 +110,8 @@ class Program
                 }
             }
 
-            if (!hrac.JeNazive) break;
+            if (!hrac.JeNazive())
+                break;
 
             if (!dungeon.MaDalsiMistnost())
             {
@@ -136,7 +139,7 @@ class Program
             }
         }
 
-        if (!hrac.JeNazive)
+        if (!hrac.JeNazive())
             GameOver();
     }
 
@@ -184,3 +187,9 @@ class Program
         Console.ReadLine();
     }
 }
+
+// byla použita AI na grafické znázornění na těchto řádcích
+//   19–21  hlavní menu
+//   47–49  výběr postavy
+//   165–167 game over
+//   180–182 vítězství

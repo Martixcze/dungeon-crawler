@@ -15,20 +15,49 @@ class Souboj
         int kolo = 1;
         bool utekel = false;
 
-        while (hrac.JeNazive && nepritel.JeNazive && !utekel)
+        while (hrac.JeNazive() && nepritel.JeNazive() && !utekel)
         {
             Console.WriteLine($"Kolo {kolo}");
             VypisHUD(hrac, nepritel);
 
-            bool tahDone = false;
-            while (!tahDone)
+            Console.WriteLine("Co udělas?");
+            Console.WriteLine("  1. Utok");
+            Console.WriteLine("  2. Utect (40% sance)");
+            Console.Write("\nVyber: ");
+
+            string volba = Console.ReadLine();
+            Console.WriteLine();
+
+            if (volba == "1")
             {
-                string akce = VyberAkci(hrac, nepritel);
-                if (akce == "utekel") { utekel = true; tahDone = true; }
-                else if (akce == "hotovo") { tahDone = true; }
+                int zakladniDmg = hrac.Utok - nepritel.Obrana;
+                int poskozeni = zakladniDmg + rng.Next(-2, 3);
+                if (poskozeni < 1)
+                    poskozeni = 1;
+                nepritel.VezmiPoskozeni(poskozeni);
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine($"Utocis na {nepritel.Jmeno} za {poskozeni} poskozeni! ({hrac.Utok} utok - {nepritel.Obrana} obrana)");
+                Console.ResetColor();
+            }
+            else if (volba == "2")
+            {
+                int sance = rng.Next(100);
+                if (sance < 40)
+                {
+                    utekel = true;
+                }
+                else
+                {
+                    Console.WriteLine("Nepodarilo se ti utect!");
+                }
+            }
+            else
+            {
+                Console.WriteLine("Neplatna volba.");
             }
 
-            if (!nepritel.JeNazive || utekel) break;
+            if (!nepritel.JeNazive() || utekel)
+                break;
 
             Console.WriteLine();
             Console.ForegroundColor = ConsoleColor.Red;
@@ -52,7 +81,7 @@ class Souboj
             return VysledekSouboje.Utekel;
         }
 
-        if (hrac.JeNazive)
+        if (hrac.JeNazive())
         {
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine($"\nPorazil jsi {nepritel.Jmeno}!");
@@ -62,7 +91,7 @@ class Souboj
             int gold = rng.Next(nepritel.GoldOdmenaMin, nepritel.GoldOdmenaMax + 1);
 
             hrac.ZiskejXP(xp);
-            hrac.Gold += gold;
+            hrac.Gold = hrac.Gold + gold;
 
             Console.WriteLine($"Ziskal jsi {xp} XP a {gold} gold.");
             Console.WriteLine($"XP: {hrac.XP}/{hrac.XPProNasledujiciLevel()} | Level: {hrac.Level} | Gold: {hrac.Gold}");
@@ -79,8 +108,15 @@ class Souboj
 
     private static void VypisHUD(Postava hrac, Nepritel nepritel)
     {
-        int tvujEfektivniUtok = Math.Max(1, hrac.Utok - nepritel.Obrana);
-        int nepritelEfektivniUtok = Math.Max(1, nepritel.Utok - hrac.Obrana);
+        // tuto cast jsem vytvoril s pomoci AI
+        int tvujEfektivniUtok = hrac.Utok - nepritel.Obrana;
+        if (tvujEfektivniUtok < 1)
+            tvujEfektivniUtok = 1;
+        int nepritelEfektivniUtok = nepritel.Utok - hrac.Obrana;
+        if (nepritelEfektivniUtok < 1)
+            nepritelEfektivniUtok = 1;
+        
+
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.WriteLine($"[{hrac.Jmeno} | HP: {hrac.HP}/{hrac.MaxHP} | Utok: {hrac.Utok} | Obrana: {hrac.Obrana} | Efektivni utok: ~{tvujEfektivniUtok}]");
         Console.ResetColor();
@@ -88,38 +124,6 @@ class Souboj
         Console.WriteLine($"[{nepritel.VypisStav()} | Utok: {nepritel.Utok} | Obrana: {nepritel.Obrana} | Efektivni utok: ~{nepritelEfektivniUtok}]");
         Console.ResetColor();
         Console.WriteLine();
-    }
-
-    private static string VyberAkci(Postava hrac, Nepritel nepritel)
-    {
-        Console.WriteLine("Co udělas?");
-        Console.WriteLine("  1. Utok");
-        Console.WriteLine("  2. Utect (40% sance)");
-        Console.Write("\nVyber: ");
-
-        string volba = Console.ReadLine();
-        Console.WriteLine();
-
-        switch (volba)
-        {
-            case "1":
-                int zakladniDmg = Math.Max(1, hrac.Utok - nepritel.Obrana);
-                int poskozeni = Math.Max(1, zakladniDmg + rng.Next(-2, 3));
-                nepritel.VezmiPoskozeni(poskozeni);
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine($"Utocis na {nepritel.Jmeno} za {poskozeni} poskozeni! ({hrac.Utok} utok - {nepritel.Obrana} obrana)");
-                Console.ResetColor();
-                return "hotovo";
-
-            case "2":
-                if (rng.Next(100) < 40)
-                    return "utekel";
-                Console.WriteLine("Nepodarilo se ti utect!");
-                return "hotovo";
-
-            default:
-                Console.WriteLine("Neplatna volba.");
-                return "znovu";
-        }
+        // tuto cast jsem vytvoril s pomoci AI
     }
 }

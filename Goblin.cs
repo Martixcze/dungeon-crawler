@@ -16,7 +16,9 @@ class Goblin : Nepritel
 
     public override string Utocit(Postava hrac)
     {
-        int poskozeni = Math.Max(1, Utok - hrac.Obrana + rng.Next(-1, 2));
+        int poskozeni = Utok - hrac.Obrana + rng.Next(-1, 2); // tento radek jsem vytvoril s pomoci AI
+        if (poskozeni < 1)
+            poskozeni = 1;
         hrac.VezmiPoskozeni(poskozeni);
         return $"Goblin te uderi za {poskozeni} poskozeni! ({Utok} utok - {hrac.Obrana} obrana)";
     }

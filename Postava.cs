@@ -5,11 +5,14 @@ class Postava
     public int MaxHP { get; set; }
     public int Utok { get; set; }
     public int Obrana { get; set; }
-    public int Level { get; private set; } = 1;
-    public int XP { get; private set; } = 0;
+    public int Level { get; set; } = 1;
+    public int XP { get; set; } = 0;
     public int Gold { get; set; } = 0;
 
-    public bool JeNazive => HP > 0;
+    public bool JeNazive()
+    {
+        return HP > 0;
+    }
 
     public Postava(string jmeno)
     {
@@ -23,7 +26,8 @@ class Postava
     public void ZiskejXP(int xp)
     {
         XP += xp;
-        while (XP >= XPProNasledujiciLevel())
+        // tuto cast jsem vytvoril s pomoci AI
+        if (XP >= XPProNasledujiciLevel())
         {
             Level++;
             MaxHP += 10;
@@ -34,16 +38,19 @@ class Postava
             Console.WriteLine($"\n  LEVEL UP! Jsi ted level {Level}!");
             Console.ResetColor();
         }
+        // tuto cast jsem vytvoril s pomoci AI
     }
 
     public int XPProNasledujiciLevel()
     {
-        return (int)(100 * Math.Pow(Level, 1.5));
+        return Level * 100;
     }
 
     public void VezmiPoskozeni(int mnozstvi)
     {
-        HP = Math.Max(0, HP - mnozstvi);
+        HP = HP - mnozstvi;
+        if (HP < 0)
+            HP = 0;
     }
 
     public void VypisStaty()

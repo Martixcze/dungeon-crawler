@@ -27,7 +27,7 @@ class Dungeon
         var mistnosti = new List<Mistnost>();
 
         mistnosti.Add(new Mistnost(TypMistnosti.Prazdna, "Vstupni hala",
-            "Vchazis do temneho podzemi. Vzduch je studeny a vlhky."));
+            "Vchazis do podzemi."));
 
         for (int i = 1; i < pocet; i++)
         {
